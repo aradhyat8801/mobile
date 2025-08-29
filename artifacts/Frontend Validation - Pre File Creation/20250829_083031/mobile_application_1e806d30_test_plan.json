@@ -1,0 +1,276 @@
+{
+  "testPlan": {
+    "objectives": [
+      "Validate user registration and login functionality",
+      "Ensure task creation, retrieval, update, and deletion work as expected",
+      "Verify input validation and error handling for all endpoints",
+      "Confirm that task status can be toggled correctly",
+      "Assess security measures such as authentication enforcement"
+    ],
+    "testCases": [
+      {
+        "feature": "User Registration",
+        "endpoint": "/api/register",
+        "method": "POST",
+        "description": "Register a new user with valid data",
+        "input": {
+          "body": {
+            "username": "testuser",
+            "email": "testuser@example.com",
+            "password": "StrongPass123!"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 201,
+          "body": {
+            "userId": "uuid",
+            "message": "User registered successfully"
+          }
+        }
+      },
+      {
+        "feature": "User Registration - Duplicate Email",
+        "endpoint": "/api/register",
+        "method": "POST",
+        "description": "Attempt to register with an email that already exists",
+        "input": {
+          "body": {
+            "username": "anotheruser",
+            "email": "testuser@example.com",
+            "password": "AnotherPass123!"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 409,
+          "body": {
+            "error": "Email already in use"
+          }
+        }
+      },
+      {
+        "feature": "User Login",
+        "endpoint": "/api/login",
+        "method": "POST",
+        "description": "Login with correct credentials",
+        "input": {
+          "body": {
+            "email": "testuser@example.com",
+            "password": "StrongPass123!"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 200,
+          "body": {
+            "token": "jwt-token",
+            "expiresIn": 3600
+          }
+        }
+      },
+      {
+        "feature": "User Login - Invalid Password",
+        "endpoint": "/api/login",
+        "method": "POST",
+        "description": "Login attempt with wrong password",
+        "input": {
+          "body": {
+            "email": "testuser@example.com",
+            "password": "WrongPass"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 401,
+          "body": {
+            "error": "Invalid credentials"
+          }
+        }
+      },
+      {
+        "feature": "Create Task",
+        "endpoint": "/api/tasks",
+        "method": "POST",
+        "description": "Create a new task with valid data",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "body": {
+            "title": "Buy groceries",
+            "description": "Milk, Bread, Eggs",
+            "dueDate": "2025-09-01T12:00:00Z",
+            "priority": "high"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 201,
+          "body": {
+            "taskId": "uuid",
+            "title": "Buy groceries",
+            "status": "pending"
+          }
+        }
+      },
+      {
+        "feature": "Create Task - Missing Title",
+        "endpoint": "/api/tasks",
+        "method": "POST",
+        "description": "Attempt to create a task without a title",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "body": {
+            "description": "No title provided",
+            "dueDate": "2025-09-01T12:00:00Z"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 400,
+          "body": {
+            "error": "Title is required"
+          }
+        }
+      },
+      {
+        "feature": "Get Task List",
+        "endpoint": "/api/tasks",
+        "method": "GET",
+        "description": "Retrieve list of tasks for authenticated user",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "queryParams": {
+            "status": "pending",
+            "page": 1,
+            "pageSize": 20
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 200,
+          "body": {
+            "tasks": [
+              {
+                "taskId": "uuid1",
+                "title": "Buy groceries",
+                "status": "pending"
+              },
+              {
+                "taskId": "uuid2",
+                "title": "Finish report",
+                "status": "pending"
+              }
+            ],
+            "totalCount": 2
+          }
+        }
+      },
+      {
+        "feature": "Get Single Task",
+        "endpoint": "/api/tasks/{id}",
+        "method": "GET",
+        "description": "Retrieve details of a specific task",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "pathParams": {
+            "id": "uuid1"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 200,
+          "body": {
+            "taskId": "uuid1",
+            "title": "Buy groceries",
+            "description": "Milk, Bread, Eggs",
+            "dueDate": "2025-09-01T12:00:00Z",
+            "priority": "high",
+            "status": "pending"
+          }
+        }
+      },
+      {
+        "feature": "Update Task",
+        "endpoint": "/api/tasks/{id}",
+        "method": "PUT",
+        "description": "Update task title and due date",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "pathParams": {
+            "id": "uuid1"
+          },
+          "body": {
+            "title": "Buy groceries and supplies",
+            "dueDate": "2025-09-02T12:00:00Z"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 200,
+          "body": {
+            "taskId": "uuid1",
+            "title": "Buy groceries and supplies",
+            "dueDate": "2025-09-02T12:00:00Z",
+            "message": "Task updated successfully"
+          }
+        }
+      },
+      {
+        "feature": "Delete Task",
+        "endpoint": "/api/tasks/{id}",
+        "method": "DELETE",
+        "description": "Delete an existing task",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "pathParams": {
+            "id": "uuid2"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 204,
+          "body": null
+        }
+      },
+      {
+        "feature": "Mark Task Completed",
+        "endpoint": "/api/tasks/{id}/complete",
+        "method": "PATCH",
+        "description": "Mark a pending task as completed",
+        "input": {
+          "headers": {
+            "Authorization": "Bearer jwt-token"
+          },
+          "pathParams": {
+            "id": "uuid1"
+          }
+        },
+        "expectedOutput": {
+          "statusCode": 200,
+          "body": {
+            "taskId": "uuid1",
+            "status": "completed",
+            "message": "Task marked as completed"
+          }
+        }
+      },
+      {
+        "feature": "Unauthorized Access",
+        "endpoint": "/api/tasks",
+        "method": "GET",
+        "description": "Attempt to retrieve tasks without authentication token",
+        "input": {
+          "headers": {}
+        },
+        "expectedOutput": {
+          "statusCode": 401,
+          "body": {
+            "error": "Authentication required"
+          }
+        }
+      }
+    ]
+  }
+}

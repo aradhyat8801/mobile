@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "message": "Dynamic UI generated successfully",
+  "preview_links": {
+    "html": "http://localhost:8000/preview/1756455903774",
+    "react": "https://dev.ensomirai.frontend.beemyguest.jp/preview/1756455903774",
+    "web": "http://localhost:8000/preview/1756455903774",
+    "mobile": "http://localhost:8000/preview/1756455903774",
+    "id": "1756455903774"
+  },
+  "generated_at": "2025-08-29T08:25:03.774614",
+  "schema_received": {
+    "app_name": "TaskMaster",
+    "pages_count": 2,
+    "modals_count": 3
+  }
+}

@@ -1,0 +1,22 @@
+version: '3.8'
+
+services: 
+  # Backend Service (FastAPI/Python)
+  mobile_application_1e806d30-backend:  
+    build:
+      context: ../..
+      dockerfile: src/backend/Dockerfile
+    container_name: mobile_application_1e806d30-backend
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5002
+      - DEPLOYMENT_IP=167.86.121.133
+    networks:
+      - backend-network
+
+networks:
+  backend-network:
+    driver: bridge
